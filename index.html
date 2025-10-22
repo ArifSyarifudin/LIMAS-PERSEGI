@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Matematika - Limas Persegi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            padding: 20px;
+        }
+        #login-form {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        #quiz-container {
+            display: none;
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .options label {
+            display: block;
+            margin: 5px 0;
+        }
+        .result {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-form">
+        <h2>Form Login Ujian</h2>
+        <label for="no_absen">No. Absen:</label>
+        <input type="number" id="no_absen" required>
+
+        <label for="nama">Nama:</label>
+        <input type="text" id="nama" required>
+
+        <label for="kelas">Kelas:</label>
+        <input type="text" id="kelas" required>
+
+        <button onclick="startQuiz()">Mulai Ujian</button>
+    </div>
+
+    <div id="quiz-container">
+        <h2>Ujian Matematika - Limas Persegi</h2>
+        <form id="quiz-form">
+            <!-- Soal-soal akan ditambahkan oleh JavaScript -->
+        </form>
+        <button onclick="submitQuiz()">Kumpulkan Jawaban</button>
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        // Data soal
+        const questions = [
+            {
+                "soal": "Limas persegi memiliki berapa buah sisi?",
+                "a": "4",
+                "b": "5",
+                "c": "6",
+                "d": "8",
+                "benar": "b"
+            },
+            {
+                "soal": "Berapa banyak rusuk yang dimiliki oleh limas persegi?",
+                "a": "6",
+                "b": "8",
+                "c": "10",
+                "d": "12",
+                "benar": "b"
+            },
+            {
+                "soal": "Jika panjang sisi alas limas persegi adalah 10 cm, maka luas alasnya adalah ... cm².",
+                "a": "20",
+                "b": "40",
+                "c": "50",
+                "d": "100",
+                "benar": "d"
+            },
+            {
+                "soal": "Sebuah limas persegi memiliki alas dengan panjang sisi 6 cm dan tinggi limas 8 cm. Volume limas tersebut adalah ... cm³.",
+                "a": "48",
+                "b": "96",
+                "c": "144",
+                "d": "288",
+                "benar": "b"
+            },
+            {
+                "soal": "Rumus volume limas persegi adalah ...",
+                "a": "sisi x sisi",
+                "b": "1/3 x Luas alas x tinggi",
+                "c": "p x l x t",
+                "d": "Luas alas x tinggi",
+                "benar": "b"
+            },
+            {
+                "soal": "Jika luas alas sebuah limas persegi adalah 49 cm² dan volumenya 196 cm³, maka tinggi limas tersebut adalah ... cm.",
+                "a": "4",
+                "b": "8",
+                "c": "12",
+                "d": "16",
+                "benar": "c"
+            },
+            {
+                "soal": "Sebuah limas persegi memiliki panjang sisi alas 12 cm dan tinggi sisi tegak (apotema) 10 cm. Berapa luas permukaan limas tersebut jika tinggi limas 8 cm?",
+                "a": "384",
+                "b": "408",
+                "c": "504",
+                "d": "624",
+                "benar": "a"
+            },
+            {
+                "soal": "Manakah dari berikut ini yang BUKAN merupakan ciri dari limas persegi?",
+                "a": "Memiliki 5 titik sudut",
+                "b": "Memiliki 5 sisi",
+                "c": "Alasnya berbentuk persegi",
+                "d": "Memiliki 10 rusuk",
+                "benar": "d"
+            },
+            {
+                "soal": "Luas permukaan limas persegi terdiri dari ...",
+                "a": "Luas alas saja",
+                "b": "Luas 4 sisi tegak saja",
+                "c": "Luas alas + luas 4 sisi tegak",
+                "d": "Luas alas + luas 3 sisi tegak",
+                "benar": "c"
+            },
+            {
+                "soal": "Volume limas sama dengan ... volume kubus dengan ukuran alas dan tinggi yang sama.",
+                "a": "1/2",
+                "b": "1/3",
+                "c": "2/3",
+                "d": "3/4",
+                "benar": "b"
+            },
+            {
+                "soal": "Jika panjang sisi alas limas persegi adalah 8 cm dan tinggi limas 15 cm, maka volumenya adalah ... cm³.",
+                "a": "120",
+                "b": "240",
+                "c": "320",
+                "d": "960",
+                "benar": "c"
+            },
+            {
+                "soal": "Diketahui sebuah limas persegi memiliki volume 500 cm³ dan luas alas 100 cm². Tinggi limas tersebut adalah ... cm.",
+                "a": "5",
+                "b": "10",
+                "c": "15",
+                "d": "20",
+                "benar": "c"
+            },
+            {
+                "soal": "Jika luas permukaan sebuah limas persegi adalah 384 cm² dan luas alasnya 144 cm², maka jumlah luas keempat sisi tegaknya adalah ... cm².",
+                "a": "144",
+                "b": "240",
+                "c": "288",
+                "d": "528",
+                "benar": "b"
+            },
+            {
+                "soal": "Sebuah limas persegi mempunyai alas dengan keliling 40 cm. Panjang sisi alasnya adalah ... cm.",
+                "a": "8",
+                "b": "10",
+                "c": "12",
+                "d": "16",
+                "benar": "b"
+            },
+            {
+                "soal": "Sebuah model atap rumah berbentuk limas persegi dengan panjang sisi alas 4 m dan tinggi 1.5 m. Volume udara di bawah atap tersebut adalah ... m³.",
+                "a": "6",
+                "b": "8",
+                "c": "12",
+                "d": "24",
+                "benar": "b"
+            },
+            {
+                "soal": "Sebuah limas persegi memiliki luas alas L dan tinggi t. Jika L = 64 cm² dan t = 9 cm, maka volumenya adalah ... cm³.",
+                "a": "192",
+                "b": "288",
+                "c": "576",
+                "d": "768",
+                "benar": "a"
+            },
+            {
+                "soal": "Jika sebuah limas persegi memiliki volume V dan luas alas A, maka tingginya dapat dihitung dengan rumus ...",
+                "a": "t = V / A",
+                "b": "t = 3V / A",
+                "c": "t = A / (3V)",
+                "d": "t = V / (3A)",
+                "benar": "b"
+            },
+            {
+                "soal": "Sebuah limas persegi memiliki panjang sisi alas 14 cm dan tinggi sisi tegak 25 cm. Untuk menghitung luas permukaan, kita perlu mencari ... terlebih dahulu.",
+                "a": "Volume limas",
+                "b": "Tinggi limas",
+                "c": "Luas alas",
+                "d": "Luas segitiga sisi tegak",
+                "benar": "d"
+            },
+            {
+                "soal": "Perbandingan volume dua limas persegi dengan alas yang sama dan tinggi masing-masing t dan 2t adalah ...",
+                "a": "1 : 2",
+                "b": "1 : 3",
+                "c": "1 : 4",
+                "d": "1 : 8",
+                "benar": "a"
+            },
+            {
+                "soal": "Sebuah limas persegi memiliki volume 120 cm³. Jika tinggi limas diubah menjadi setengah dari tinggi semula, dengan luas alas tetap, maka volume yang baru adalah ... cm³.",
+                "a": "30",
+                "b": "60",
+                "c": "90",
+                "d": "240",
+                "benar": "b"
+            }
+        ];
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startQuiz() {
+            const noAbsen = document.getElementById('no_absen').value;
+            const nama = document.getElementById('nama').value;
+            const kelas = document.getElementById('kelas').value;
+
+            if (!noAbsen || !nama || !kelas) {
+                alert('Mohon lengkapi semua data.');
+                return;
+            }
+
+            // Simpan data peserta
+            window.peserta = { noAbsen, nama, kelas };
+
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+
+            const quizForm = document.getElementById('quiz-form');
+            quizForm.innerHTML = '';
+
+            // Acak soal
+            const shuffledQuestions = [...questions];
+            shuffle(shuffledQuestions);
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <h3>Soal ${index + 1}</h3>
+                    <p>${q.soal}</p>
+                    <div class="options">
+                        <label><input type="radio" name="q${index}" value="a"> A. ${q.a}</label>
+                        <label><input type="radio" name="q${index}" value="b"> B. ${q.b}</label>
+                        <label><input type="radio" name="q${index}" value="c"> C. ${q.c}</label>
+                        <label><input type="radio" name="q${index}" value="d"> D. ${q.d}</label>
+                    </div>
+                `;
+                quizForm.appendChild(questionDiv);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const userAnswers = [];
+            const correctAnswers = [];
+
+            questions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name=q${index}]:checked`);
+                const userAnswer = selectedOption ? selectedOption.value : null;
+                userAnswers.push(userAnswer);
+                correctAnswers.push(q.benar);
+
+                if (userAnswer === q.benar) {
+                    score++;
+                }
+            });
+
+            const total = questions.length;
+            const percentage = (score / total) * 100;
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>Hasil Ujian</h3>
+                <p>Nama: ${window.peserta.nama}</p>
+                <p>No. Absen: ${window.peserta.noAbsen}</p>
+                <p>Kelas: ${window.peserta.kelas}</p>
+                <p>Skor: ${score} / ${total}</p>
+                <p>Persentase: ${percentage.toFixed(2)}%</p>
+            `;
+
+            // Kirim data ke spreadsheet (simulasi)
+            console.log("Data Peserta:", window.peserta);
+            console.log("Jawaban Benar:", correctAnswers);
+            console.log("Jawaban User:", userAnswers);
+            console.log("Skor:", score);
+
+            // Kode untuk mengirim ke Google Sheets bisa ditambahkan di sini
+            // menggunakan Google Apps Script sebagai backend
+        }
+    </script>
+</body>
+</html>
